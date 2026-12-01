@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing Spotter</title>
+<!--
+  template.html: the game page. Edit this file, then run `python3 build_game.py`
+  to produce phishing_spotter.html (this file plus the email data baked in).
+
+  Safety: email text comes from a public dataset and is untrusted. It is only
+  ever inserted with textContent (never innerHTML), so nothing in it can run
+  as code or become a clickable link.
+-->
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2330; --muted: #646b7a;
+    --border: #dfe2e8; --accent: #3a5bd9; --accent-text: #ffffff;
+    --phish: #c62f3b; --phish-soft: #fbe7e9; --legit: #1f8a4c; --legit-soft: #e3f4ea;
+    --shadow: 0 1px 3px rgba(20, 25, 40, .08), 0 4px 16px rgba(20, 25, 40, .05);
+  }
+  [data-theme="dark"] {
+    --bg: #12151c; --card: #1b1f29; --text: #e6e8ee; --muted: #9aa1b1;
+    --border: #2c3240; --accent: #7a95ff; --accent-text: #0d1020;
+    --phish: #ff6b76; --phish-soft: #3a1d22; --legit: #4fd08a; --legit-soft: #173226;
+    --shadow: 0 1px 3px rgba(0, 0, 0, .4), 0 4px 16px rgba(0, 0, 0, .25);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    transition: background .2s, color .2s;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  header h1 { font-size: 1.25rem; margin: 0; flex: 1; letter-spacing: -.01em; }
+  .score { font-size: .9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .score b { color: var(--text); }
+  .icon-btn {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: .85rem;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 20px;
+  }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  h2 { margin: 0 0 8px; font-size: 1.4rem; letter-spacing: -.01em; }
+  h3 { margin: 24px 0 10px; font-size: 1rem; }
+
+  .btn {
+    font: inherit; font-weight: 600; border-radius: 10px; padding: 12px 18px;
+    border: 1px solid transparent; cursor: pointer; transition: transform .05s, filter .15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn-primary { background: var(--accent); color: var(--accent-text); }
+  .btn-phish { background: var(--phish); color: #fff; }
+  .btn-legit { background: var(--legit); color: #fff; }
+  [data-theme="dark"] .btn-phish, [data-theme="dark"] .btn-legit { color: #10131a; }
+  kbd {
+    font: 600 .75rem ui-monospace, monospace; padding: 1px 6px; border-radius: 4px;
+    border: 1px solid currentColor; opacity: .8; margin-left: 6px;
+  }
+
+  /* start screen */
+  .how { padding-left: 20px; margin: 12px 0 20px; }
+  .how li { margin: 4px 0; }
+
+  /* email */
+  .progress { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
+  .bar { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); transition: width .25s; }
+  .email-head { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
+  .email-head .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .email-subject { font-size: 1.15rem; font-weight: 600; word-break: break-word; }
+  .email-body {
+    white-space: pre-wrap; word-break: break-word; max-height: 42vh; overflow: auto;
+    font-size: .95rem; padding-right: 6px;
+  }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+
+  /* reveal */
+  .verdict { font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; }
+  .verdict.phishing { color: var(--phish); }
+  .verdict.legit { color: var(--legit); }
+  .rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-bottom: 12px; }
+  .rows dt { color: var(--muted); }
+  .rows dd { margin: 0; }
+  .ok { color: var(--legit); font-weight: 600; }
+  .bad { color: var(--phish); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+  .chip { font-size: .85rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); }
+  .chip.phishing { background: var(--phish-soft); color: var(--phish); border-color: transparent; }
+  .chip.legit { background: var(--legit-soft); color: var(--legit); border-color: transparent; }
+  .legend { font-size: .8rem; color: var(--muted); }
+  .next-row { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+  /* end screen */
+  .big { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .big > div { border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .big .num { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .matrices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; font-size: .9rem; }
+  th { font-weight: 600; color: var(--muted); background: transparent; }
+  td.hit { background: var(--legit-soft); }
+  td.miss { background: var(--phish-soft); }
+  .stats-line { font-size: .9rem; margin-top: 6px; }
+  .review td:nth-child(2) { text-align: left; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note { font-size: .9rem; border-left: 3px solid var(--accent); padding: 8px 12px; margin-top: 16px; background: var(--bg); border-radius: 0 8px 8px 0; }
+  .end-actions { display: flex; justify-content: center; margin-top: 20px; }
+
+  @media (max-width: 560px) {
+    .matrices, .big { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Phishing Spotter</h1>
+    <span class="score hidden" id="score">You <b id="score-you">0</b> · AI <b id="score-ai">0</b></span>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="Toggle light or dark mode">Dark</button>
+  </header>
+
+  <!-- start -->
+  <section class="card" id="screen-start">
+    <h2>Can you beat the AI?</h2>
+    <p class="muted">You and a machine learning model will judge the same 10 real emails from a public dataset. Each one is either <b>phishing</b> or <b>legit</b>.</p>
+    <ol class="how">
+      <li>Read the email. Links and email addresses have been removed for both of you.</li>
+      <li>Press <b>Phishing</b> <kbd>P</kbd> or <b>Legit</b> <kbd>L</kbd>.</li>
+      <li>See the right answer, what the AI picked, and which words swayed it. Press <kbd>Enter</kbd> for the next email.</li>
+      <li>At the end, compare scores and the mistakes each of you made.</li>
+    </ol>
+    <button class="btn btn-primary" id="start-btn" type="button">Start <kbd>Enter</kbd></button>
+    <p class="muted hidden" id="no-data">No email data found. Run <code>python3 build_game.py</code> and open <code>phishing_spotter.html</code>.</p>
+  </section>
+
+  <!-- question + reveal -->
+  <section class="hidden" id="screen-game">
+    <div class="progress"><span id="progress-text">Email 1 of 10</span><span class="muted">P = phishing · L = legit</span></div>
+    <div class="bar"><div id="progress-bar" style="width:0%"></div></div>
+
+    <article class="card">
+      <div class="email-head">
+        <div class="label">Subject</div>
+        <div class="email-subject" id="email-subject"></div>
+      </div>
+      <div class="email-body" id="email-body"></div>
+    </article>
+
+    <div class="choices" id="choices">
+      <button class="btn btn-phish" id="btn-phish" type="button">Phishing <kbd>P</kbd></button>
+      <button class="btn btn-legit" id="btn-legit" type="button">Legit <kbd>L</kbd></button>
+    </div>
+
+    <div class="card hidden" id="reveal" style="margin-top:16px" aria-live="polite">
+      <div class="verdict" id="verdict"></div>
+      <dl class="rows">
+        <dt>You said</dt><dd id="you-said"></dd>
+        <dt>AI said</dt><dd id="ai-said"></dd>
+        <dt>Source</dt><dd id="source"></dd>
+      </dl>
+      <div class="muted" style="font-size:.9rem">Words that swayed the AI most:</div>
+      <div class="chips" id="chips"></div>
+      <div class="legend"><span style="color:var(--phish)">■</span> pushed toward phishing &nbsp; <span style="color:var(--legit)">■</span> pushed toward legit</div>
+      <div class="next-row"><button class="btn btn-primary" id="next-btn" type="button">Next <kbd>Enter</kbd></button></div>
+    </div>
+  </section>
+
+  <!-- end -->
+  <section class="card hidden" id="screen-end">
+    <h2 id="end-title">Results</h2>
+    <div class="big">
+      <div><div class="muted">You</div><div class="num" id="end-you"></div></div>
+      <div><div class="muted">AI</div><div class="num" id="end-ai"></div></div>
+    </div>
+
+    <h3>Confusion matrices</h3>
+    <div class="matrices">
+      <div><div style="font-weight:600;margin-bottom:6px">You</div><div id="matrix-you"></div><div class="stats-line" id="stats-you"></div></div>
+      <div><div style="font-weight:600;margin-bottom:6px">AI</div><div id="matrix-ai"></div><div class="stats-line" id="stats-ai"></div></div>
+    </div>
+    <p class="legend">Precision: of the emails flagged as phishing, how many really were. Recall: of the real phishing emails, how many got caught.</p>
+
+    <h3>Email by email</h3>
+    <table class="review">
+      <thead><tr><th>#</th><th>Subject</th><th>Answer</th><th>You</th><th>AI</th></tr></thead>
+      <tbody id="review-body"></tbody>
+    </table>
+
+    <div class="note" id="model-note"></div>
+
+    <div class="end-actions"><button class="btn btn-primary" id="again-btn" type="button">Play again <kbd>Enter</kbd></button></div>
+  </section>
+</div>
+
+<!-- build_game.py replaces the placeholder below with the contents of game_data.json -->
+<script id="game-data" type="application/json">__GAME_DATA__</script>
+
+<script>
+(function () {
+  'use strict';
+
+  const ROUND_SIZE = 10;
+  const MIN_PHISH = 4, MAX_PHISH = 6;
+  const MIN_AI_WRONG = 1, MAX_AI_WRONG = 2;
+  const NAMES = { 1: 'Phishing', 0: 'Legit' };
+
+  // ---------- data ----------
+  let DATA = null;
+  try { DATA = JSON.parse(document.getElementById('game-data').textContent); } catch (e) { DATA = null; }
+
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, text, cls) => {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  };
+  const pct = (x) => (x == null ? '—' : Math.round(x * 100) + '%');
+  const pct1 = (x) => (x == null ? '—' : (Math.round(x * 1000) / 10) + '%');
+
+  // ---------- theme ----------
+  const root = document.documentElement;
+  function setTheme(t) {
+    root.setAttribute('data-theme', t);
+    $('theme-btn').textContent = t === 'dark' ? 'Light' : 'Dark';
+    try { localStorage.setItem('ps-theme', t); } catch (e) {}
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('ps-theme'); } catch (e) {}
+  setTheme(saved || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  $('theme-btn').addEventListener('click', () => {
+    setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    $('theme-btn').blur();
+  });
+
+  // ---------- state ----------
+  let phase = 'start';      // start | question | reveal | end
+  let round = [];           // emails in this game
+  let idx = 0;
+  let answers = [];         // { email, player }
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // A round has 4-6 phishing emails, and 1-2 of the 10 are ones the AI got wrong,
+  // so every game shows at least one AI mistake.
+  function pickRound() {
+    const emails = shuffle(DATA.emails.slice());
+    const nPhish = MIN_PHISH + Math.floor(Math.random() * (MAX_PHISH - MIN_PHISH + 1));
+    const need = { 1: nPhish, 0: ROUND_SIZE - nPhish };
+    const picked = [];
+    const take = (e) => { if (need[e.label] > 0 && !picked.includes(e)) { picked.push(e); need[e.label]--; } };
+
+    const nWrong = MIN_AI_WRONG + Math.floor(Math.random() * (MAX_AI_WRONG - MIN_AI_WRONG + 1));
+    const wrong = emails.filter(e => e.ai_pred !== e.label);
+    for (const e of wrong) { if (picked.length >= nWrong) break; take(e); }
+    for (const e of emails) { if (e.ai_pred === e.label) take(e); }
+    for (const e of emails) take(e);  // top up if the pool runs short
+    return shuffle(picked);
+  }
+
+  function show(screen) {
+    ['screen-start', 'screen-game', 'screen-end'].forEach(s => $(s).classList.toggle('hidden', s !== screen));
+  }
+
+  function updateScore() {
+    const you = answers.filter(a => a.player === a.email.label).length;
+    const ai = answers.filter(a => a.email.ai_pred === a.email.label).length;
+    $('score-you').textContent = you + '/' + answers.length;
+    $('score-ai').textContent = ai + '/' + answers.length;
+  }
+
+  // ---------- flow ----------
+  function startGame() {
+    round = pickRound();
+    idx = 0;
+    answers = [];
+    $('score').classList.remove('hidden');
+    updateScore();
+    show('screen-game');
+    showEmail();
+  }
+
+  function showEmail() {
+    phase = 'question';
+    const e = round[idx];
+    $('progress-text').textContent = 'Email ' + (idx + 1) + ' of ' + round.length;
+    $('progress-bar').style.width = (idx / round.length * 100) + '%';
+    $('email-subject').textContent = e.subject && e.subject.trim() ? e.subject : '(no subject)';
+    $('email-body').textContent = e.body && e.body.trim() ? e.body : '(empty body)';
+    $('email-body').scrollTop = 0;
+    $('choices').classList.remove('hidden');
+    $('reveal').classList.add('hidden');
+    window.scrollTo({ top: 0 });
+  }
+
+  function answer(player) {
+    if (phase !== 'question') return;
+    phase = 'reveal';
+    const e = round[idx];
+    answers.push({ email: e, player });
+    updateScore();
+    $('progress-bar').style.width = ((idx + 1) / round.length * 100) + '%';
+
+    const verdict = $('verdict');
+    verdict.textContent = 'This one was ' + NAMES[e.label].toLowerCase() + '.';
+    verdict.className = 'verdict ' + (e.label === 1 ? 'phishing' : 'legit');
+
+    setResult($('you-said'), NAMES[player], player === e.label);
+    const conf = e.ai_pred === 1 ? e.ai_prob : 1 - e.ai_prob;
+    setResult($('ai-said'), NAMES[e.ai_pred] + ' (' + pct(conf) + ' sure)', e.ai_pred === e.label);
+    $('source').textContent = e.source;
+
+    const chips = $('chips');
+    chips.replaceChildren();
+    (e.top_words || []).forEach(w => {
+      const word = typeof w === 'string' ? w : w.word;
+      const toward = typeof w === 'string' ? '' : w.toward;
+      chips.appendChild(el('span', word, 'chip ' + toward));
+    });
+    if (!chips.children.length) chips.appendChild(el('span', 'none', 'muted'));
+
+    $('next-btn').textContent = idx + 1 < round.length ? 'Next ' : 'See results ';
+    $('next-btn').appendChild(el('kbd', 'Enter'));
+    $('choices').classList.add('hidden');
+    $('reveal').classList.remove('hidden');
+    $('reveal').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function setResult(node, text, correct) {
+    node.replaceChildren(el('span', text + ' '), el('span', correct ? '✓ right' : '✗ wrong', correct ? 'ok' : 'bad'));
+  }
+
+  function next() {
+    if (phase !== 'reveal') return;
+    idx++;
+    if (idx < round.length) showEmail();
+    else showEnd();
+  }
+
+  // ---------- end screen ----------
+  function confusion(getPred) {
+    const m = { tp: 0, fp: 0, fn: 0, tn: 0 };
+    answers.forEach(a => {
+      const p = getPred(a), y = a.email.label;
+      if (y === 1 && p === 1) m.tp++;
+      else if (y === 0 && p === 1) m.fp++;
+      else if (y === 1 && p === 0) m.fn++;
+      else m.tn++;
+    });
+    m.correct = m.tp + m.tn;
+    m.precision = m.tp + m.fp ? m.tp / (m.tp + m.fp) : null;
+    m.recall = m.tp + m.fn ? m.tp / (m.tp + m.fn) : null;
+    return m;
+  }
+
+  function matrixTable(m) {
+    const t = document.createElement('table');
+    const head = t.insertRow();
+    ['', 'Said phishing', 'Said legit'].forEach(h => head.appendChild(el('th', h)));
+    const r1 = t.insertRow();
+    r1.appendChild(el('th', 'Was phishing'));
+    r1.appendChild(el('td', m.tp + ' caught', 'hit'));
+    r1.appendChild(el('td', m.fn + ' missed', m.fn ? 'miss' : ''));
+    const r2 = t.insertRow();
+    r2.appendChild(el('th', 'Was legit'));
+    r2.appendChild(el('td', m.fp + ' false alarm' + (m.fp === 1 ? '' : 's'), m.fp ? 'miss' : ''));
+    r2.appendChild(el('td', m.tn + ' cleared', 'hit'));
+    return t;
+  }
+
+  function showEnd() {
+    phase = 'end';
+    const you = confusion(a => a.player);
+    const ai = confusion(a => a.email.ai_pred);
+    const n = answers.length;
+
+    $('end-title').textContent =
+      you.correct > ai.correct ? 'You beat the AI!' :
+      you.correct === ai.correct ? 'It\'s a tie.' : 'The AI wins this round.';
+    $('end-you').textContent = you.correct + '/' + n;
+    $('end-ai').textContent = ai.correct + '/' + n;
+
+    $('matrix-you').replaceChildren(matrixTable(you));
+    $('matrix-ai').replaceChildren(matrixTable(ai));
+    $('stats-you').textContent = 'Precision ' + pct(you.precision) + ' · Recall ' + pct(you.recall);
+    $('stats-ai').textContent = 'Precision ' + pct(ai.precision) + ' · Recall ' + pct(ai.recall);
+
+    const body = $('review-body');
+    body.replaceChildren();
+    answers.forEach((a, i) => {
+      const tr = body.insertRow();
+      tr.appendChild(el('td', String(i + 1)));
+      const subj = el('td', a.email.subject && a.email.subject.trim() ? a.email.subject : '(no subject)');
+      subj.title = subj.textContent;
+      tr.appendChild(subj);
+      tr.appendChild(el('td', NAMES[a.email.label]));
+      tr.appendChild(el('td', NAMES[a.player], a.player === a.email.label ? 'ok' : 'bad'));
+      tr.appendChild(el('td', NAMES[a.email.ai_pred], a.email.ai_pred === a.email.label ? 'ok' : 'bad'));
+    });
+
+    const s = DATA.model_stats || {};
+    const note = $('model-note');
+    note.replaceChildren();
+    if (s.accuracy != null) {
+      note.appendChild(el('div', 'On its full test set the AI scored ' + pct1(s.accuracy) + ' accuracy, ' +
+        pct1(s.precision) + ' precision and ' + pct1(s.recall) + ' recall.'));
+    }
+    const held = s.held_out || {};
+    const heldNames = Object.keys(held);
+    if (heldNames.length) {
+      const parts = heldNames.map(k => k.replace(/_/g, ' ') + ' ' + pct1(held[k]));
+      note.appendChild(el('div', 'But on phishing datasets it never trained on, it caught almost nothing: ' +
+        parts.join(', ') + '. It partly learned which dataset an email came from, not what makes phishing phishing.'));
+    }
+    note.classList.toggle('hidden', !note.children.length);
+
+    show('screen-end');
+    window.scrollTo({ top: 0 });
+  }
+
+  // ---------- input ----------
+  $('start-btn').addEventListener('click', startGame);
+  $('again-btn').addEventListener('click', startGame);
+  $('btn-phish').addEventListener('click', () => answer(1));
+  $('btn-legit').addEventListener('click', () => answer(0));
+  $('next-btn').addEventListener('click', next);
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || !DATA) return;
+    const k = ev.key.toLowerCase();
+    if (phase === 'question' && k === 'p') { ev.preventDefault(); answer(1); }
+    else if (phase === 'question' && k === 'l') { ev.preventDefault(); answer(0); }
+    else if (k === 'enter') {
+      ev.preventDefault();
+      if (phase === 'reveal') next();
+      else if (phase === 'start' || phase === 'end') startGame();
+    }
+  });
+
+  if (!DATA || !Array.isArray(DATA.emails) || !DATA.emails.length) {
+    DATA = null;
+    $('start-btn').classList.add('hidden');
+    $('no-data').classList.remove('hidden');
+  }
+})();
+</script>
+</body>
+</html>
