@@ -1,0 +1,560 @@
+{
+  "_about": "Emails written for Phishing Spotter. Every company, person and domain here is made up for the game. Links use [[shown text|real address]]: the game shows the text and reveals the real address on hover, and nothing is clickable. Each flag points at exact text in the sender ('sender'), subject ('subject') or body ('body'), which the game highlights after you answer. A flag with no 'in' is a general note. On phishing emails the flags are red flags; on legit emails they say why it's safe.",
+  "emails": [
+    {
+      "label": 1,
+      "sender_name": "Cloudnest Support",
+      "sender_addr": "no-reply@cloudnest-accountsecure.net",
+      "time": "8:14 AM",
+      "subject": "Action required: your storage will be deleted in 24 hours",
+      "body": "Dear Customer,\n\nWe were unable to process the renewal of your Cloudnest storage plan. Unless your billing details are updated, all files in your account will be permanently deleted within 24 hours.\n\n[[Update billing details|http://cloudnest-accountsecure.net/billing/verify.php]]\n\nWe apologise for any inconvenience.\n\nCloudnest Billing Team",
+      "flags": [
+        {"in": "sender", "text": "cloudnest-accountsecure.net", "note": "The real company is cloudnest.com. Adding words like \"secure\" or \"account\" to a domain is a common trick."},
+        {"in": "body", "text": "Dear Customer", "note": "A generic greeting. Your real storage provider knows your name."},
+        {"in": "body", "text": "permanently deleted within 24 hours", "note": "A short deadline with a scary threat pushes you to act before you think."},
+        {"in": "body", "text": "Update billing details", "note": "Hover over it: the link goes to cloudnest-accountsecure.net, not cloudnest.com."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Cloudnest",
+      "sender_addr": "billing@cloudnest.com",
+      "time": "Nov 30",
+      "subject": "Your Cloudnest receipt (#CN-48213)",
+      "body": "Hi Alex,\n\nThanks for staying with Cloudnest. Here's your receipt for this month.\n\nPlan: Cloudnest Plus (200 GB)\nAmount: $2.99\nCard: Visa ending in 4417\nDate: Nov 30\n\nYou can see past receipts any time under Settings > Billing in the app.\n\nThe Cloudnest Team",
+      "flags": [
+        {"in": "sender", "text": "cloudnest.com", "note": "Comes from the company's real domain."},
+        {"in": "body", "text": "Hi Alex", "note": "Uses your name."},
+        {"in": "body", "text": "Visa ending in 4417", "note": "Shows only the last 4 digits of your card, like a real receipt."},
+        {"in": "body", "text": "under Settings > Billing in the app", "note": "Sends you to the app you already have instead of a login link."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "ParcelPath Delivery",
+      "sender_addr": "updates@parcelpath.delivery-notice.co",
+      "time": "11:02 AM",
+      "subject": "Package on hold: unpaid customs fee ($1.99)",
+      "body": "ParcelPath\n\nYour package PP-77310245 is being held at our facility because of an unpaid customs fee of $1.99.\n\nTo release your package, pay the fee within 48 hours. After that the package will be returned to the sender.\n\n[[Pay $1.99 and schedule delivery|https://parcelpath-redelivery.top/pay?id=77310245]]\n\nThank you for choosing ParcelPath.",
+      "flags": [
+        {"in": "sender", "text": "parcelpath.delivery-notice.co", "note": "It starts with \"parcelpath\", but the real domain is the end part: delivery-notice.co. Always read a domain from the right."},
+        {"in": "subject", "text": "unpaid customs fee ($1.99)", "note": "A tiny fee makes you less careful. What they really want is your card number."},
+        {"in": "body", "text": "within 48 hours", "note": "A deadline to rush you."},
+        {"in": "body", "text": "Pay $1.99 and schedule delivery", "note": "Hover over it: the link goes to parcelpath-redelivery.top."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "ParcelPath",
+      "sender_addr": "tracking@parcelpath.com",
+      "time": "Nov 26",
+      "subject": "Your package is out for delivery",
+      "body": "Good news! Your package from Fernway is out for delivery today.\n\nTracking number: PP-55021987\nEstimated arrival: by 8:00 PM\n\n[[Track your package|https://parcelpath.com/track/PP-55021987]]\n\nNo signature is required.\n\nParcelPath",
+      "flags": [
+        {"in": "sender", "text": "parcelpath.com", "note": "Comes from the carrier's real domain."},
+        {"in": "body", "text": "Your package from Fernway", "note": "Names the store, which matches an order you actually placed."},
+        {"in": "body", "text": "Track your package", "note": "Hover over it: the link goes to parcelpath.com, the same domain as the sender."},
+        {"note": "It doesn't ask you to pay or log in."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Dana Whitfield",
+      "sender_addr": "dana.whitfield.ceo@gmail.com",
+      "time": "9:47 AM",
+      "subject": "Quick favor",
+      "body": "Hi,\n\nAre you at your desk? I'm in meetings all day and need you to pick up 5 gift cards ($100 each) for a client appreciation thing. Please keep this between us for now, it's a surprise.\n\nScratch off the backs and send me photos of the codes as soon as you can. I'll pay you back this week.\n\nThanks,\nDana\n\nSent from my phone",
+      "flags": [
+        {"in": "sender", "text": "dana.whitfield.ceo@gmail.com", "note": "A boss writing from a personal Gmail address instead of the company one. Anyone can make this address."},
+        {"in": "body", "text": "5 gift cards ($100 each)", "note": "Scammers love gift cards because they can't be traced or refunded."},
+        {"in": "body", "text": "keep this between us", "note": "Asking for secrecy stops you from checking with anyone."},
+        {"in": "body", "text": "send me photos of the codes", "note": "Once someone has the codes, the money is gone."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Priya Raman",
+      "sender_addr": "priya.raman@pinecrest.edu",
+      "time": "Nov 28",
+      "subject": "Group project meeting moved to Thursday",
+      "body": "Hey everyone,\n\nThe library rooms were all booked on Wednesday, so I moved our meeting to Thursday at 4:00 in room B12.\n\nI added an agenda to our shared doc. Can everyone finish their part of the slides before then?\n\nThanks!\nPriya",
+      "flags": [
+        {"in": "sender", "text": "priya.raman@pinecrest.edu", "note": "A school address that matches the name."},
+        {"in": "body", "text": "Thursday at 4:00 in room B12", "note": "Specific details about a project you know about."},
+        {"note": "No links and nothing sensitive asked for."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Pinecrest IT Help Desk",
+      "sender_addr": "helpdesk@pinecrest-edu.support",
+      "time": "7:30 AM",
+      "subject": "Password expires today",
+      "body": "Pinecrest College Information Technology\n\nYour network password expires today. To keep access to email, Courseway and Wi-Fi, confirm your current password below.\n\n[[Keep my current password|https://pinecrest-edu.support/sso/keep-password]]\n\nIf you do not confirm, your account will be locked and you will need to visit the IT office in person.\n\nIT Help Desk",
+      "flags": [
+        {"in": "sender", "text": "pinecrest-edu.support", "note": "The school's domain is pinecrest.edu. This one is pinecrest-edu.support."},
+        {"in": "body", "text": "confirm your current password", "note": "Real IT never asks you to type in your current password to \"keep\" it."},
+        {"in": "body", "text": "your account will be locked", "note": "A threat to make you hurry."},
+        {"in": "body", "text": "Keep my current password", "note": "Hover over it: the link goes to pinecrest-edu.support."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Pinecrest IT",
+      "sender_addr": "it-noreply@pinecrest.edu",
+      "time": "Nov 25",
+      "subject": "Scheduled maintenance: Sunday 2 AM to 5 AM",
+      "body": "Hello,\n\nCampus Wi-Fi and Courseway will be unavailable on Sunday from 2:00 AM to 5:00 AM for scheduled maintenance. You don't need to do anything.\n\nQuestions? Visit the IT office in Hartley Hall or see the status page at [[status.pinecrest.edu|https://status.pinecrest.edu]].\n\nPinecrest IT",
+      "flags": [
+        {"in": "sender", "text": "pinecrest.edu", "note": "The school's real domain."},
+        {"in": "body", "text": "You don't need to do anything.", "note": "Just information. Nothing to click, sign in to or pay."},
+        {"in": "body", "text": "status.pinecrest.edu", "note": "Hover over it: the real address matches the text."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Brightmoor Bank",
+      "sender_addr": "alerts@brightmoor-bank-security.com",
+      "time": "10:19 PM",
+      "subject": "Unusual sign-in attempt blocked",
+      "body": "We detected a sign-in to your Brightmoor online banking from a new device:\n\nLocation: Unknown (new device)\nDevice: Windows PC\n\nIf this wasn't you, secure your account now:\n\n[[https://www.brightmoorbank.com/secure|https://brightmoor-verify.co/login]]\n\nFor your protection, online banking access will be limited until you verify.\n\nBrightmoor Bank Security",
+      "flags": [
+        {"in": "sender", "text": "brightmoor-bank-security.com", "note": "The bank's real domain is brightmoorbank.com."},
+        {"in": "body", "text": "Location: Unknown", "note": "Vague. A real alert says where the sign-in came from."},
+        {"in": "body", "text": "https://www.brightmoorbank.com/secure", "note": "The link text shows the real bank, but hover over it: it goes to brightmoor-verify.co. Link text can say anything."},
+        {"in": "body", "text": "access will be limited until you verify", "note": "Pressure to log in right away."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Brightmoor Bank",
+      "sender_addr": "notifications@brightmoorbank.com",
+      "time": "Nov 27",
+      "subject": "Your November statement is ready",
+      "body": "Hi Alex,\n\nYour statement for checking account ending in 2290 is ready to view.\n\nTo see it, sign in to the Brightmoor app or type brightmoorbank.com into your browser. We will never ask for your password or PIN by email.\n\nBrightmoor Bank",
+      "flags": [
+        {"in": "sender", "text": "brightmoorbank.com", "note": "The bank's real domain."},
+        {"in": "body", "text": "account ending in 2290", "note": "Shows only part of your account number."},
+        {"in": "body", "text": "type brightmoorbank.com into your browser", "note": "No link at all. It tells you to go to the site yourself."},
+        {"in": "body", "text": "We will never ask for your password or PIN by email.", "note": "Real banks say this, and mean it."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Quillbox",
+      "sender_addr": "share@quillbox-docs.info",
+      "time": "1:36 PM",
+      "subject": "Mark Ellison shared \"Q4 Bonus Schedule.pdf\" with you",
+      "body": "Mark Ellison has shared a document with you.\n\nQ4 Bonus Schedule.pdf\n\n[[Open in Quillbox|http://quillbox-docs.info/view/session=a81f]]\n\nYou'll need to sign in with your email password to view this document.\n\nQuillbox: share files securely",
+      "flags": [
+        {"in": "sender", "text": "quillbox-docs.info", "note": "The real service is quillbox.com."},
+        {"in": "subject", "text": "Mark Ellison", "note": "Someone you don't know, sharing a file you weren't expecting."},
+        {"in": "subject", "text": "Q4 Bonus Schedule.pdf", "note": "A tempting file name to make you curious."},
+        {"in": "body", "text": "sign in with your email password", "note": "A file-sharing site never needs your email password. This is how they steal it."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Quillbox",
+      "sender_addr": "no-reply@quillbox.com",
+      "time": "Nov 26",
+      "subject": "Priya Raman shared \"Final Slides - Group 3\" with you",
+      "body": "Priya Raman (priya.raman@pinecrest.edu) shared a presentation with you.\n\nFinal Slides - Group 3\n\n[[Open presentation|https://quillbox.com/p/9f2c-group3]]\n\nYou're receiving this because Priya shared a file with you.",
+      "flags": [
+        {"in": "sender", "text": "quillbox.com", "note": "The service's real domain."},
+        {"in": "body", "text": "Priya Raman (priya.raman@pinecrest.edu)", "note": "Someone you know, sharing something you expected (your group project)."},
+        {"in": "body", "text": "Open presentation", "note": "Hover over it: the link goes to quillbox.com."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "State Tax Refund Office",
+      "sender_addr": "refunds@taxrefund-claims.org",
+      "time": "6:05 AM",
+      "subject": "You are eligible for a tax refund of $468.20",
+      "body": "After the last annual calculation of your fiscal activity, we have determined that you are eligible to receive a tax refund of $468.20.\n\nPlease submit the tax refund request and allow us 3-5 business days to process it.\n\n[[Claim your refund|https://taxrefund-claims.org/form?ref=468]]\n\nA refund can be delayed for a variety of reasons, such as submitting invalid records or applying after the deadline.",
+      "flags": [
+        {"in": "sender", "text": "taxrefund-claims.org", "note": "Not a government address. Tax offices don't email you about surprise refunds."},
+        {"in": "subject", "text": "tax refund of $468.20", "note": "Free money you weren't expecting is bait."},
+        {"in": "body", "text": "fiscal activity", "note": "Odd, stiff wording."},
+        {"note": "It never uses your name."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Fernway",
+      "sender_addr": "orders@fernway.com",
+      "time": "Nov 24",
+      "subject": "Order confirmed: Wireless earbuds",
+      "body": "Hi Alex, thanks for your order!\n\nOrder #FW-3301-882\nWireless earbuds (black) x1 ........ $39.99\nShipping ........................... Free\nTotal .............................. $39.99\n\nWe'll email you again when it ships.\n\n[[View order|https://fernway.com/orders/FW-3301-882]]\n\nFernway",
+      "flags": [
+        {"in": "sender", "text": "fernway.com", "note": "The store's real domain."},
+        {"in": "body", "text": "Wireless earbuds (black)", "note": "Matches something you actually bought."},
+        {"in": "body", "text": "View order", "note": "Hover over it: the link goes to fernway.com."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Orbitly",
+      "sender_addr": "account@0rbitly.com",
+      "time": "3:12 PM",
+      "subject": "Your Orbitly membership has been paused",
+      "body": "Hi,\n\nWe're having trouble with your current billing information. We'll try again, but in the meantime you may want to update your payment details.\n\n[[Update payment|https://0rbitly.com/account/payment]]\n\nYour shows are waiting for you!\n\nThe Orbitly Team",
+      "flags": [
+        {"in": "sender", "text": "0rbitly.com", "note": "Look closely: that's a zero, not the letter O. The real site is orbitly.com."},
+        {"in": "body", "text": "Hi,", "note": "No name."},
+        {"in": "body", "text": "update your payment details", "note": "It's calm and polite, which makes it convincing, but the goal is your card number."},
+        {"in": "body", "text": "Update payment", "note": "Hover over it: the link goes to 0rbitly.com (with a zero)."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Orbitly",
+      "sender_addr": "info@orbitly.com",
+      "time": "Nov 22",
+      "subject": "New this week on Orbitly",
+      "body": "Hi Alex,\n\nHere's what's new this week:\n\n- Season 3 of Northern Lights\n- The Last Lighthouse (documentary)\n- 12 new stand-up specials\n\n[[Browse what's new|https://orbitly.com/new]]\n\nDon't want these emails? [[Unsubscribe|https://orbitly.com/settings/email]]",
+      "flags": [
+        {"in": "sender", "text": "orbitly.com", "note": "The real domain, spelled with the letter O."},
+        {"in": "body", "text": "Hi Alex", "note": "Uses your name."},
+        {"in": "body", "text": "Unsubscribe", "note": "A normal newsletter with an unsubscribe link on the same real domain."},
+        {"note": "Nothing to log in to, verify or pay."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Pinecrest Financial Aid",
+      "sender_addr": "finaid@pinecrest-edu.com",
+      "time": "9:03 AM",
+      "subject": "Action needed: confirm direct deposit for your $1,250 aid refund",
+      "body": "Dear Student,\n\nYour Fall financial aid refund of $1,250.00 has been approved. Before we can release the funds, we need to confirm your direct deposit information.\n\n[[Confirm direct deposit|https://pinecrest-edu.com/finaid/deposit-verify]]\n\nPlease complete this by 5:00 PM today. Refunds that are not confirmed will be returned to the Department of Education.\n\nOffice of Financial Aid\nPinecrest College",
+      "flags": [
+        {"in": "sender", "text": "pinecrest-edu.com", "note": "A dash and .com. The school's real domain is pinecrest.edu."},
+        {"in": "body", "text": "Dear Student", "note": "Your own school knows your name."},
+        {"in": "body", "text": "by 5:00 PM today", "note": "Same-day deadline to rush you."},
+        {"in": "body", "text": "Confirm direct deposit", "note": "Hover over it: it goes to pinecrest-edu.com. Changing where your money goes is exactly what scammers want."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Pinecrest Financial Aid",
+      "sender_addr": "finaid@pinecrest.edu",
+      "time": "Nov 23",
+      "subject": "Your spring aid offer is ready to review",
+      "body": "Hi Alex,\n\nYour financial aid offer for the spring semester is ready. To review and accept it, sign in to the Pinecrest student portal and go to Financial Aid > My Offers.\n\nThe deadline to accept is January 10. If you have questions, stop by the Financial Aid office in Hartley Hall (Room 140) or call us at (555) 012-4400.\n\nOffice of Financial Aid",
+      "flags": [
+        {"in": "sender", "text": "pinecrest.edu", "note": "The school's real domain."},
+        {"in": "body", "text": "sign in to the Pinecrest student portal", "note": "No link. It tells you to go to the portal yourself."},
+        {"in": "body", "text": "The deadline to accept is January 10.", "note": "A deadline weeks away, not hours."},
+        {"in": "body", "text": "Hartley Hall (Room 140)", "note": "Gives you a real office to check with in person."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Dr. Martin Keller",
+      "sender_addr": "dr.martinkeller.research@gmail.com",
+      "time": "4:48 PM",
+      "subject": "Paid remote assistant position ($400/week)",
+      "body": "Hello,\n\nI got your contact from the student directory. I am a professor in the Biology department and I am looking for a personal assistant to help with errands while I travel for a research conference. This is remote and only takes 3-4 hours a week. Pay is $400/week.\n\nIf you are interested, reply with your full name, phone number and home address. I will mail you a check for your first week plus extra to buy some supplies for me, and you will send the rest to my vendor.\n\nRegards,\nDr. Martin Keller",
+      "flags": [
+        {"in": "sender", "text": "gmail.com", "note": "A real professor would write from their pinecrest.edu address."},
+        {"in": "subject", "text": "$400/week", "note": "Far too much pay for 3-4 hours of work."},
+        {"in": "body", "text": "I got your contact from the student directory", "note": "He doesn't know you. He just found your address."},
+        {"in": "body", "text": "reply with your full name, phone number and home address", "note": "Asks for personal details right away."},
+        {"in": "body", "text": "send the rest to my vendor", "note": "The fake-check scam: the check bounces days later and you've lost the money you sent."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Pinecrest Career Center",
+      "sender_addr": "careers@pinecrest.edu",
+      "time": "Nov 21",
+      "subject": "On-campus job fair this Thursday",
+      "body": "Hi Alex,\n\n40+ employers are coming to the Spring Job Fair this Thursday, 11 AM to 3 PM, in the Student Center ballroom. Many are hiring for part-time and summer roles.\n\nBring a few copies of your resume. Need help with it? Book a free review at [[careers.pinecrest.edu|https://careers.pinecrest.edu/appointments]].\n\nSee you there,\nPinecrest Career Center",
+      "flags": [
+        {"in": "sender", "text": "pinecrest.edu", "note": "The school's real domain."},
+        {"in": "body", "text": "Student Center ballroom", "note": "A real event on campus that you can check."},
+        {"in": "body", "text": "careers.pinecrest.edu", "note": "Hover over it: the real address matches the text, on the school's domain."},
+        {"note": "It doesn't ask for any personal information."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Chatterbox Security",
+      "sender_addr": "support@chatterbox-safety.net",
+      "time": "12:26 AM",
+      "subject": "Someone is trying to access your account",
+      "body": "Hi chatterbox user,\n\nWe noticed a login attempt on your account from a new location. To confirm the account belongs to you, reply to this email with the 6-digit code we just sent to your phone.\n\nIf we don't hear from you within 12 hours, your account will be suspended for security reasons.\n\nChatterbox Trust & Safety",
+      "flags": [
+        {"in": "sender", "text": "chatterbox-safety.net", "note": "The real app's domain is chatterbox.com."},
+        {"in": "body", "text": "Hi chatterbox user", "note": "Doesn't know your name."},
+        {"in": "body", "text": "reply to this email with the 6-digit code", "note": "That code lets them log in as you. No real company asks you to send it to them."},
+        {"in": "body", "text": "within 12 hours", "note": "A deadline plus a threat."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Chatterbox",
+      "sender_addr": "no-reply@chatterbox.com",
+      "time": "2:41 PM",
+      "subject": "Your Chatterbox verification code",
+      "body": "Hi Alex,\n\nYour verification code is: 482 913\n\nThis code expires in 10 minutes. Don't share it with anyone. Chatterbox will never ask you for this code.\n\nIf you didn't try to sign in, you can ignore this email. Your account is still safe.\n\nChatterbox",
+      "flags": [
+        {"in": "sender", "text": "chatterbox.com", "note": "The app's real domain."},
+        {"in": "body", "text": "Don't share it with anyone.", "note": "The opposite of the scam version, which asks you to send the code."},
+        {"in": "body", "text": "you can ignore this email", "note": "No pressure, no threats."},
+        {"note": "Only expect this if you just tried to sign in. A code you didn't ask for means someone may know your password."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Harbor Lane HR",
+      "sender_addr": "payroll@harborlane-hr.com",
+      "time": "10:55 AM",
+      "subject": "Pay change notice: review your updated pay stub",
+      "body": "Hello Team Member,\n\nA change has been made to your pay for the period ending Nov 29. Please review your updated pay stub and confirm your direct deposit details before the next payroll run.\n\n[[View pay stub|https://harborlane-hr.com/employee/login.php]]\n\nHarbor Lane Coffee Human Resources",
+      "flags": [
+        {"in": "sender", "text": "harborlane-hr.com", "note": "Your job's real domain is harborlanecoffee.com."},
+        {"in": "body", "text": "Hello Team Member", "note": "Your employer knows your name."},
+        {"in": "body", "text": "A change has been made to your pay", "note": "Vague on purpose, so you worry and click."},
+        {"in": "body", "text": "View pay stub", "note": "Hover over it: a login page on harborlane-hr.com."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Harbor Lane Coffee",
+      "sender_addr": "payroll@harborlanecoffee.com",
+      "time": "Nov 29",
+      "subject": "Your pay stub for Nov 16 - Nov 29 is ready",
+      "body": "Hi Alex,\n\nYour pay stub for Nov 16 - Nov 29 is now available.\n\nHours: 22.5\nNet pay: $301.40\nDeposited to: account ending in 2290\n\nYou can view the full stub in the Harbor Lane staff app under Pay.\n\nQuestions? Talk to your store manager.\n\nHarbor Lane Coffee",
+      "flags": [
+        {"in": "sender", "text": "harborlanecoffee.com", "note": "Your employer's real domain."},
+        {"in": "body", "text": "Hours: 22.5", "note": "Specific details you can check against your own shifts."},
+        {"in": "body", "text": "account ending in 2290", "note": "Matches your real bank account."},
+        {"in": "body", "text": "Harbor Lane staff app", "note": "No link. It points you to the app you already use."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Voice Message",
+      "sender_addr": "noreply@vm-notify.page",
+      "time": "8:31 AM",
+      "subject": "New voicemail from (555) 019-2234 (0:42)",
+      "body": "You received a new voice message.\n\nFrom: (555) 019-2234\nLength: 0:42\nReceived: Today\n\n[[Play message|https://vm-notify.page/listen/a93kd?u=alex]]\n\nTo listen, sign in with your Pinecrest email and password.\n\nVoice Mail System",
+      "flags": [
+        {"in": "sender", "text": "vm-notify.page", "note": "An unknown service. You don't get voicemail by email."},
+        {"in": "body", "text": "Play message", "note": "Hover over it: the link goes to vm-notify.page."},
+        {"in": "body", "text": "sign in with your Pinecrest email and password", "note": "A voicemail has no reason to need your school login."},
+        {"in": "body", "text": "Voice Mail System", "note": "No company name anywhere."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Prof. Grace Okafor",
+      "sender_addr": "gokafor@pinecrest.edu",
+      "time": "Nov 20",
+      "subject": "BIO 110: midterm grades posted",
+      "body": "Hi all,\n\nMidterm grades are now posted on Courseway. The class average was 78%.\n\nIf you'd like to go over your exam, come to my office hours on Tuesday 2-4 PM (Science Hall 214). Please don't email me about grades; I'm happy to talk in person.\n\nBest,\nProf. Okafor",
+      "flags": [
+        {"in": "sender", "text": "pinecrest.edu", "note": "A school address that matches your professor's name."},
+        {"in": "body", "text": "posted on Courseway", "note": "Points you to the class site you already use, with no link."},
+        {"in": "body", "text": "Science Hall 214", "note": "A real place you can go."},
+        {"note": "It doesn't ask you for anything."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Pinecrest Mail Admin",
+      "sender_addr": "postmaster@pinecrest.edu.mailbox-quota.com",
+      "time": "6:12 AM",
+      "subject": "Mailbox quota exceeded: 12 messages on hold",
+      "body": "Pinecrest Webmail\n\nYour mailbox has reached 99% of its storage limit. 12 incoming messages are on hold and will be deleted if your storage is not upgraded.\n\nMailbox: 99%  [||||||||||||||||||| ]\n\n[[Release pending messages|https://pinecrest.edu.mailbox-quota.com/owa/release]]\n\nThis is an automated message from the mail server. Do not reply.\n\nPinecrest Mail Administrator",
+      "flags": [
+        {"in": "sender", "text": "pinecrest.edu.mailbox-quota.com", "note": "It starts with pinecrest.edu, but the real domain is the end: mailbox-quota.com."},
+        {"in": "body", "text": "12 incoming messages are on hold", "note": "Makes you worry you're missing something important."},
+        {"in": "body", "text": "will be deleted", "note": "A threat to make you click."},
+        {"in": "body", "text": "Release pending messages", "note": "Hover over it: the link goes to mailbox-quota.com."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Pinecrest Library",
+      "sender_addr": "library@pinecrest.edu",
+      "time": "Nov 27",
+      "subject": "Reminder: 1 item due in 3 days",
+      "body": "Hi Alex,\n\nThis is a reminder that the following item is due on Dec 8:\n\nIntro to Cell Biology (4th ed.)\n\nYou can renew it once online at [[library.pinecrest.edu/account|https://library.pinecrest.edu/account]] or at the front desk.\n\nPinecrest College Library",
+      "flags": [
+        {"in": "sender", "text": "pinecrest.edu", "note": "The school's real domain."},
+        {"in": "body", "text": "Intro to Cell Biology (4th ed.)", "note": "A specific book you'd recognize."},
+        {"in": "body", "text": "library.pinecrest.edu/account", "note": "Hover over it: the real address matches the text."},
+        {"in": "body", "text": "or at the front desk", "note": "Offers an in-person option too."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Fernway Rewards",
+      "sender_addr": "rewards@fernway-rewards.club",
+      "time": "2:17 PM",
+      "subject": "Congratulations! You've been selected for a $500 Fernway gift card",
+      "body": "Dear Valued Shopper,\n\nAs part of our anniversary celebration, you have been randomly selected to receive a $500 Fernway gift card!\n\nTo claim your reward, complete a short 30-second survey and pay a small shipping fee of $4.95.\n\n[[Claim my $500 gift card|https://fernway-rewards.club/claim?id=88213]]\n\nOnly 3 gift cards left. Offer expires tonight at midnight.",
+      "flags": [
+        {"in": "sender", "text": "fernway-rewards.club", "note": "The store's real domain is fernway.com."},
+        {"in": "body", "text": "Dear Valued Shopper", "note": "Generic greeting."},
+        {"in": "body", "text": "randomly selected", "note": "You didn't enter anything. Prizes you never entered for are bait."},
+        {"in": "body", "text": "pay a small shipping fee of $4.95", "note": "The small fee is how they get your card number."},
+        {"in": "body", "text": "Only 3 gift cards left.", "note": "Fake scarcity to rush you."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Fernway",
+      "sender_addr": "orders@fernway.com",
+      "time": "Nov 25",
+      "subject": "Your order has shipped",
+      "body": "Hi Alex,\n\nGood news, your order #FW-3301-882 is on its way.\n\nWireless earbuds (black) x1\nCarrier: ParcelPath\nTracking: PP-55021987\n\n[[Track package|https://parcelpath.com/track/PP-55021987]]\n\nFernway",
+      "flags": [
+        {"in": "sender", "text": "fernway.com", "note": "The store's real domain."},
+        {"in": "body", "text": "#FW-3301-882", "note": "The same order number as your order confirmation."},
+        {"in": "body", "text": "Track package", "note": "Hover over it: the link goes to parcelpath.com, the real carrier."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Shieldpro Billing",
+      "sender_addr": "billing.shieldpro@gmail.com",
+      "time": "11:40 AM",
+      "subject": "Invoice #SP-20931: payment of $389.99 processed",
+      "body": "Dear Customer,\n\nThank you for renewing your Shieldpro Total Security plan (3 devices, 2 years).\n\nAmount charged: $389.99\nPayment method: Card on file\n\nIf you did not authorize this purchase, call our billing department within 24 hours to cancel and get a full refund:\n\n+1 (888) 555-0147\n\nShieldpro Billing Team",
+      "flags": [
+        {"in": "sender", "text": "gmail.com", "note": "A company's billing team wouldn't use a free Gmail address."},
+        {"in": "body", "text": "Dear Customer", "note": "Generic greeting."},
+        {"in": "body", "text": "Shieldpro Total Security plan", "note": "You never bought this. The scary charge is the bait."},
+        {"in": "body", "text": "+1 (888) 555-0147", "note": "This number reaches the scammers, who then ask for your card or remote access to your computer. It's called callback phishing: no link, so filters miss it."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Notewise",
+      "sender_addr": "billing@notewise.com",
+      "time": "Nov 19",
+      "subject": "Your Notewise plan renews on Dec 12",
+      "body": "Hi Alex,\n\nJust a heads-up: your Notewise Student plan ($4.99/month) will renew automatically on Dec 12 using your Visa ending in 4417.\n\nDon't need it anymore? You can cancel any time in the app under Account > Subscription. You won't be charged if you cancel before Dec 12.\n\nThe Notewise Team",
+      "flags": [
+        {"in": "sender", "text": "notewise.com", "note": "The app's real domain."},
+        {"in": "body", "text": "Visa ending in 4417", "note": "Matches your real card."},
+        {"in": "body", "text": "in the app under Account > Subscription", "note": "No link or phone number. It points you to the app."},
+        {"in": "body", "text": "You won't be charged if you cancel before Dec 12.", "note": "Plenty of time, no pressure."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Jordan Mills",
+      "sender_addr": "jordan.mills@pinecrest.edu",
+      "time": "1:09 AM",
+      "subject": "is this you??",
+      "body": "omg is this you in this video??\n\n[[vid-share.link/v/8Kx2|https://vid-share.link/v/8Kx2?login=required]]\n\nsent from my phone",
+      "flags": [
+        {"note": "The address is real, but Jordan's account was hacked. A real sender doesn't make an email safe."},
+        {"in": "subject", "text": "is this you??", "note": "A vague, shocking message that plays on worry and curiosity."},
+        {"in": "body", "text": "vid-share.link/v/8Kx2", "note": "An unknown short link. Hover over it: it wants you to log in."},
+        {"note": "Sent at 1 AM, and it doesn't sound like how Jordan usually writes. When in doubt, text them."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Jordan Mills",
+      "sender_addr": "jordanmills22@gmail.com",
+      "time": "Nov 26",
+      "subject": "bio notes from today",
+      "body": "hey! you missed lecture so here's what I wrote down. Okafor said the quiz next week is only on chapters 6 and 7, and the lab report deadline moved to Friday.\n\nI'll send pics of the diagrams later. lmk if you want to study Sunday\n\n- Jordan",
+      "flags": [
+        {"in": "sender", "text": "gmail.com", "note": "A personal address, but friends use those. Gmail alone doesn't mean phishing; look at what's being asked."},
+        {"in": "body", "text": "chapters 6 and 7", "note": "Details only a classmate would know."},
+        {"note": "No links and no requests."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Student Relief Center",
+      "sender_addr": "info@studentrelief-center.org",
+      "time": "3:58 PM",
+      "subject": "Final notice: your student loans may qualify for full forgiveness",
+      "body": "Dear Borrower,\n\nNew federal programs could cancel up to 100% of your student loan balance. Our records show you may qualify, but the enrollment window closes December 31.\n\nTo check your eligibility, we'll need your loan account login and the last 4 digits of your Social Security number.\n\n[[Check my eligibility|https://studentrelief-center.org/apply]]\n\nA one-time processing fee of $199 applies once approved.",
+      "flags": [
+        {"in": "sender", "text": "studentrelief-center.org", "note": "A private website, not your loan servicer or the government."},
+        {"in": "subject", "text": "Final notice", "note": "Pressure. You never got a first notice."},
+        {"in": "body", "text": "Dear Borrower", "note": "Generic greeting."},
+        {"in": "body", "text": "your loan account login", "note": "No real program needs your login."},
+        {"in": "body", "text": "processing fee of $199", "note": "Real loan forgiveness programs are free."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Pinecrest Registrar",
+      "sender_addr": "registrar@pinecrest.edu",
+      "time": "Nov 18",
+      "subject": "Spring registration opens Monday",
+      "body": "Hi Alex,\n\nSpring registration for sophomores opens Monday at 8:00 AM. Your registration time and any holds on your account are listed in the student portal under Registration.\n\nTip: meet with your advisor before Monday so your plan is approved.\n\nOffice of the Registrar\nPinecrest College",
+      "flags": [
+        {"in": "sender", "text": "pinecrest.edu", "note": "The school's real domain."},
+        {"in": "body", "text": "listed in the student portal under Registration", "note": "No link. It tells you where to look yourself."},
+        {"in": "body", "text": "meet with your advisor", "note": "Points you to a real person you know."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "EZRoute Tolls",
+      "sender_addr": "notice@ezroute-tolls.info",
+      "time": "7:44 PM",
+      "subject": "FINAL NOTICE: unpaid toll balance $6.85",
+      "body": "Our records show an unpaid toll balance of $6.85 on your vehicle.\n\nPay by Dec 7 to avoid a $50 late fee and suspension of your vehicle registration.\n\n[[Pay $6.85 now|https://ezroute-tolls.info/pay]]\n\nEZRoute Toll Services",
+      "flags": [
+        {"in": "sender", "text": "ezroute-tolls.info", "note": "A .info website, not a government or toll agency domain."},
+        {"in": "subject", "text": "FINAL NOTICE", "note": "Shouting in capitals to scare you."},
+        {"in": "body", "text": "on your vehicle", "note": "Doesn't say which car, plate, road or date."},
+        {"in": "body", "text": "suspension of your vehicle registration", "note": "A huge threat over $6.85."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Brightmoor Bank",
+      "sender_addr": "notifications@brightmoorbank.com",
+      "time": "6:22 PM",
+      "subject": "You sent $25.00 to Jordan Mills",
+      "body": "Hi Alex,\n\nYou sent $25.00 to Jordan Mills.\n\nMemo: pizza\nFrom: checking ending in 2290\nDate: Nov 30\n\nDidn't make this payment? Call the number on the back of your card.\n\nBrightmoor Bank",
+      "flags": [
+        {"in": "sender", "text": "brightmoorbank.com", "note": "The bank's real domain."},
+        {"in": "body", "text": "checking ending in 2290", "note": "Matches your real account."},
+        {"in": "body", "text": "Call the number on the back of your card", "note": "Sends you to a number you already trust, not one written in the email."}
+      ]
+    },
+    {
+      "label": 1,
+      "sender_name": "Chatterbox",
+      "sender_addr": "no-reply@chatterbox-appeals.help",
+      "time": "9:15 PM",
+      "subject": "Your account will be disabled: copyright violation",
+      "body": "Hello,\n\nWe received a report that one of your recent posts violates copyright law. Because of this, your Chatterbox account is scheduled to be permanently disabled within 24 hours.\n\nIf you believe this is a mistake, you can submit an appeal:\n\n[[Submit appeal|https://chatterbox-appeals.help/form?case=CR-55821]]\n\nYou will need to confirm your login details to complete the appeal.\n\nChatterbox Copyright Team",
+      "flags": [
+        {"in": "sender", "text": "chatterbox-appeals.help", "note": "The real app's domain is chatterbox.com."},
+        {"in": "body", "text": "one of your recent posts", "note": "Doesn't say which post."},
+        {"in": "body", "text": "permanently disabled within 24 hours", "note": "Threat plus deadline."},
+        {"in": "body", "text": "confirm your login details", "note": "This is the real goal: your password."}
+      ]
+    },
+    {
+      "label": 0,
+      "sender_name": "Chatterbox",
+      "sender_addr": "security@chatterbox.com",
+      "time": "Nov 22",
+      "subject": "New sign-in to your account",
+      "body": "Hi Alex,\n\nYour Chatterbox account was just signed in to from a new device.\n\nDevice: Windows PC\nLocation: Columbus, Ohio, USA\nTime: Nov 22, 4:16 PM\n\nIf this was you, you don't need to do anything.\n\nIf it wasn't, open the Chatterbox app and go to Settings > Security to change your password.\n\nChatterbox",
+      "flags": [
+        {"in": "sender", "text": "chatterbox.com", "note": "The app's real domain."},
+        {"in": "body", "text": "Location: Columbus, Ohio, USA", "note": "Specific details, unlike the \"Unknown\" location in scam alerts."},
+        {"in": "body", "text": "you don't need to do anything", "note": "No pressure."},
+        {"in": "body", "text": "open the Chatterbox app", "note": "No link. It sends you to the app you already have."}
+      ]
+    }
+  ]
+}

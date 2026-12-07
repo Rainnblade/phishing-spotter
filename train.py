@@ -13,12 +13,16 @@ What this file does, top to bottom:
   3. Train a Multinomial Naive Bayes classifier on TF-IDF word-frequency features.
   4. Evaluate on the test set and print accuracy, precision, recall, and
      a per-source breakdown. Evaluate separately on the held-out OOD sources.
-  5. Pick 120 emails from the test set (no Enron, 50/50 split, 20 of them
-     ones the AI got wrong)
-     and save them plus the model stats to game_data.json.
+  5. Load the 40 modern emails written for the game (modern_emails.json),
+     have the model judge them too, and save them with their red flags
+     and the model stats to game_data.json. These show how a model trained
+     on older public data copes with the phishing people get today.
+     (The game doesn't show dataset emails: most of CEAS_08's "phishing"
+     is old sex and pill spam, not something to show a class.)
 """
 
 import re, json, sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -30,13 +34,12 @@ from sklearn.metrics import (accuracy_score, precision_score,
 # ── constants ──────────────────────────────────────────────────────────────────
 
 RANDOM_SEED = 42
-GAME_POOL   = 120   # total emails in game_data.json
-N_PHISH     = 60    # how many of those should be phishing
 N_TOP_WORDS = 5     # influential words shown per email in the game
-N_AI_WRONG  = 20    # emails the AI got wrong, so players can see its mistakes
+MODERN_FILE = Path(__file__).resolve().parent / 'modern_emails.json'
 
 URL_RE   = re.compile(r'https?://\S+|www\.\S+', re.IGNORECASE)
 EMAIL_RE = re.compile(r'\S+@\S+\.\S+')
+LINK_RE  = re.compile(r'\[\[([^|\]]+)\|[^\]]+\]\]')   # [[shown text|real address]]
 
 # ── text cleaning ──────────────────────────────────────────────────────────────
 
@@ -80,13 +83,11 @@ def load_sources(dataset_dir):
         df['source'] = source
         if keep_labels is not None:
             df = df[df['label'].isin(keep_labels)].copy()
-        # Store cleaned versions of each field separately for game display
-        df['subject_clean'] = df.get('subject', pd.Series(dtype=str)).apply(clean_field)
-        df['body_clean']    = df.get('body',    pd.Series(dtype=str)).apply(clean_field)
-        df['text']          = df.apply(
+        # The model's input: subject + body, with links and addresses removed
+        df['text'] = df.apply(
             lambda r: make_text(r.get('subject', ''), r.get('body', '')), axis=1
         )
-        return df[['text', 'subject_clean', 'body_clean', 'label', 'source']]
+        return df[['text', 'label', 'source']]
 
     main_df = pd.concat([
         read('CEAS_08.csv',     'CEAS_08',      keep_labels=[0, 1]),  # phishing + legit
@@ -180,57 +181,54 @@ def evaluate(clf, vectorizer, X, y, source_col=None):
 
     return stats, preds, probs
 
-# ── game email selection ───────────────────────────────────────────────────────
+# ── modern emails ──────────────────────────────────────────────────────────────
 
-def pick_game_emails(test_df, preds, probs, vectorizer, clf):
+def shown_body(body):
+    """Body text as the player sees it: [[shown|real]] links become just the shown text."""
+    return LINK_RE.sub(r'\1', body)
+
+def load_modern_emails():
     """
-    Select GAME_POOL emails from the test set that:
-      - are not from Enron (Enron emails have formatting that makes the source obvious)
-      - are balanced: N_PHISH phishing and (GAME_POOL - N_PHISH) legit
-      - include up to N_AI_WRONG emails the AI got wrong, so the game can
-        show the AI's mistakes (the game puts 1-2 of these in every round)
+    Load the emails written for the game and check every flag.
+    A flag with 'in' must quote text that really appears in that part of the
+    email, because the game highlights it there after the player answers.
     """
-    df = test_df.copy()
-    df['ai_pred'] = pd.Series(preds, index=test_df.index)
-    df['ai_prob'] = pd.Series(probs, index=test_df.index)
-    df['ai_correct'] = df['label'] == df['ai_pred']
-
-    eligible = df[df['source'] != 'Enron']
-    right = eligible[eligible['ai_correct']]
-    wrong = eligible[~eligible['ai_correct']]
-    wrong = wrong.sample(n=min(N_AI_WRONG, len(wrong)), random_state=RANDOM_SEED)
-
-    # fill the rest with AI-correct emails, keeping the phishing/legit balance
-    need_phish = N_PHISH - int((wrong['label'] == 1).sum())
-    need_legit = (GAME_POOL - N_PHISH) - int((wrong['label'] == 0).sum())
-    phish_pool = right[right['label'] == 1]
-    legit_pool = right[right['label'] == 0]
-
-    if len(phish_pool) < need_phish or len(legit_pool) < need_legit:
-        raise ValueError(
-            f"Not enough eligible emails — need {need_phish} phishing "
-            f"(have {len(phish_pool)}) and {need_legit} legit (have {len(legit_pool)})"
-        )
-
-    sample = pd.concat([
-        wrong,
-        phish_pool.sample(n=need_phish, random_state=RANDOM_SEED),
-        legit_pool.sample(n=need_legit, random_state=RANDOM_SEED),
-    ]).sample(frac=1, random_state=RANDOM_SEED)  # shuffle
-
-    emails = []
-    for _, row in sample.iterrows():
-        emails.append({
-            'subject':   row['subject_clean'],
-            'body':      row['body_clean'],
-            'label':     int(row['label']),
-            'source':    row['source'],
-            'ai_pred':   int(row['ai_pred']),
-            'ai_prob':   round(float(row['ai_prob']), 4),
-            'top_words': top_words(row['text'], vectorizer, clf),
-        })
-
+    emails = json.loads(MODERN_FILE.read_text(encoding='utf-8'))['emails']
+    problems = []
+    for i, e in enumerate(emails, 1):
+        parts = {
+            'sender':  f"{e['sender_name']} <{e['sender_addr']}>",
+            'subject': e['subject'],
+            'body':    shown_body(e['body']),
+        }
+        for f in e.get('flags', []):
+            where = f.get('in')
+            if where is None:
+                continue
+            if where not in parts:
+                problems.append(f"email {i}: unknown place '{where}'")
+            elif f.get('text', '') not in parts[where]:
+                problems.append(f"email {i}: '{f.get('text')}' not found in {where}")
+    if problems:
+        sys.exit("modern_emails.json has flag problems:\n  " + "\n  ".join(problems))
     return emails
+
+def score_modern_emails(emails, vectorizer, clf):
+    """
+    Run the model on the modern emails. It reads them exactly like the
+    dataset emails: subject + body, with links and addresses removed.
+    """
+    texts  = pd.Series([make_text(e['subject'], shown_body(e['body'])) for e in emails])
+    labels = pd.Series([e['label'] for e in emails])
+    stats, preds, probs = evaluate(clf, vectorizer, texts, labels)
+    scored = []
+    for e, text, pred, prob in zip(emails, texts, preds, probs):
+        scored.append({**e,
+                       'source':    'Modern',
+                       'ai_pred':   int(pred),
+                       'ai_prob':   round(float(prob), 4),
+                       'top_words': top_words(text, vectorizer, clf)})
+    return scored, stats
 
 # ── main ───────────────────────────────────────────────────────────────────────
 
@@ -263,7 +261,6 @@ def main():
     X_tr, X_te, y_tr, y_te, src_tr, src_te = train_test_split(
         X, y, src, test_size=0.2, random_state=RANDOM_SEED, stratify=y
     )
-    test_df = main_df.loc[X_te.index]
 
     # ── 3. train ───────────────────────────────────────────────────────────────
     print("\nTraining Multinomial Naive Bayes...")
@@ -271,7 +268,7 @@ def main():
 
     # ── 4. evaluate ────────────────────────────────────────────────────────────
     print("\nMain test set results  (20% held-out from training sources):")
-    stats, test_preds, test_probs = evaluate(clf, vectorizer, X_te, y_te, src_te)
+    stats, _, _ = evaluate(clf, vectorizer, X_te, y_te, src_te)
     print(f"  Accuracy  : {stats['accuracy']:.1%}")
     print(f"  Precision : {stats['precision']:.1%}")
     print(f"  Recall    : {stats['recall']:.1%}")
@@ -289,17 +286,20 @@ def main():
         for src_name, acc in ood_stats['per_source'].items():
             print(f"  {src_name:15s} {acc:.1%}")
 
-    # ── 5. pick game emails and save ───────────────────────────────────────────
-    print("\nPicking game emails...")
-    game_emails = pick_game_emails(test_df, test_preds, test_probs, vectorizer, clf)
-    n_game_phish = sum(e['label'] == 1 for e in game_emails)
-    n_game_wrong = sum(e['label'] != e['ai_pred'] for e in game_emails)
-    print(f"  {len(game_emails)} emails selected  "
-          f"({n_game_phish} phishing, {len(game_emails)-n_game_phish} legit, "
-          f"AI wrong on {n_game_wrong})")
+    # ── 5. modern emails, then save ───────────────────────────────────────────────────
+    print("\nModern emails  (written for the game, never seen in training):")
+    modern, modern_stats = score_modern_emails(load_modern_emails(), vectorizer, clf)
+    mcm = modern_stats['confusion_matrix']
+    print(f"  {len(modern)} emails  "
+          f"({sum(e['label'] for e in modern)} phishing, "
+          f"{sum(e['label'] == 0 for e in modern)} legit)")
+    print(f"  Accuracy  : {modern_stats['accuracy']:.1%}")
+    print(f"  Precision : {modern_stats['precision']:.1%}")
+    print(f"  Recall    : {modern_stats['recall']:.1%}")
+    print(f"  Confusion : TP={mcm[1][1]}  FP={mcm[0][1]}  FN={mcm[1][0]}  TN={mcm[0][0]}")
 
     game_data = {
-        'emails':      game_emails,
+        'emails':      modern,
         'model_stats': {
             'accuracy':         stats['accuracy'],
             'precision':        stats['precision'],
@@ -307,6 +307,7 @@ def main():
             'confusion_matrix': stats['confusion_matrix'],
             'per_source':       stats.get('per_source', {}),
             'held_out':         ood_stats.get('per_source', {}),
+            'modern':           modern_stats,
         },
     }
 
